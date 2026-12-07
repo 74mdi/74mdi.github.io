@@ -8,7 +8,7 @@ import Music from './components/Music';
 import Posts from './components/Posts';
 import CanvasBg, { type BgTheme } from './components/CanvasBg';
 import SiteFooter from './components/SiteFooter';
-import { LastFmDataProvider } from './components/LastFmData';
+import { ListenBrainzDataProvider } from './components/ListenBrainzData';
 
 const THEME_KEY = '7amdi-theme';
 
@@ -31,7 +31,7 @@ export default function App({ writingSection }: { writingSection?: ReactNode }) 
 
   return <div className="site-root">
     <CanvasBg theme={theme} />
-    <LastFmDataProvider>
+    <ListenBrainzDataProvider>
       <main className="main-column">
         <Hero />
         <Reveal><Music /></Reveal>
@@ -39,6 +39,6 @@ export default function App({ writingSection }: { writingSection?: ReactNode }) 
         <Reveal><Posts /></Reveal>
         <Reveal><SiteFooter theme={theme} onToggleTheme={() => setTheme((t) => t === 'navy' ? 'blue' : 'navy')} /></Reveal>
       </main>
-    </LastFmDataProvider>
+    </ListenBrainzDataProvider>
   </div>;
 }

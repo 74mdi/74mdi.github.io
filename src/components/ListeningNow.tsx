@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { content } from '../content';
-import { useLastFmData } from './LastFmData';
+import { useListenBrainzData } from './ListenBrainzData';
 
 export default function ListeningNow() {
-  const { charts } = useLastFmData();
+  const { charts } = useListenBrainzData();
   const track = charts?.nowPlaying;
   const ref = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLButtonElement>(null);

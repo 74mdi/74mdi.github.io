@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { content } from '../content';
 import SectionHead from './SectionHead';
 import ScrambleHover from '@/components/fancy/text/scramble-hover';
-import { useLastFmData, type ChartItem } from './LastFmData';
+import { useListenBrainzData, type ChartItem } from './ListenBrainzData';
 
 function ChartRow({ item, index }: { item: ChartItem; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -19,7 +19,7 @@ function ChartRow({ item, index }: { item: ChartItem; index: number }) {
 
 export default function Music() {
   const { lastfm } = content;
-  const { charts, failed, retry } = useLastFmData();
+  const { charts, failed, retry } = useListenBrainzData();
   const [chart, setChart] = useState<'artists' | 'songs' | 'albums'>('artists');
   const items = charts?.[chart];
   const titles = { artists: 'Top artists', songs: 'Top tracks', albums: 'Top albums' };
@@ -28,7 +28,7 @@ export default function Music() {
 
   return <section aria-labelledby="music-heading">
     <SectionHead id="music-heading" title={titles[chart]} onTitleClick={() => setChart(nextChart)} titleActionLabel={`Switch to ${titles[nextChart].toLowerCase()}`} href={`https://www.last.fm/user/${lastfm.user}`} hint={`last.fm/user/${lastfm.user}`} />
-    {failed && <div className="network-message"><p>Couldn’t reach Last.fm right now — try the profile link above.</p><button type="button" onClick={retry}>Try again</button></div>}
+    {failed && <div className="network-message"><p>Couldn’t reach ListenBrainz right now — try the Last.fm profile link above.</p><button type="button" onClick={retry}>Try again</button></div>}
     {!failed && <div className={`artist-list-space ${items?.length === 0 ? 'is-settled' : ''}`} aria-busy={!charts}>
       {!charts && <div className="artist-skeleton" role="status" aria-label={`Loading top ${chart}`}>
         {Array.from({ length: 8 }, (_, index) => <div className="artist-skeleton-row" key={index}><i /><i /><i /></div>)}

@@ -14,15 +14,15 @@ export type NowPlaying = {
 export type ChartItem = { name: string; detail?: string; playcount: string; url: string };
 export type Charts = { artists: ChartItem[]; songs: ChartItem[]; albums: ChartItem[]; nowPlaying: NowPlaying | null };
 
-type LastFmData = {
+type ListenBrainzData = {
   charts: Charts | null;
   failed: boolean;
   retry: () => void;
 };
 
-const LastFmContext = createContext<LastFmData | null>(null);
+const ListenBrainzContext = createContext<ListenBrainzData | null>(null);
 
-export function LastFmDataProvider({ children }: { children: ReactNode }) {
+export function ListenBrainzDataProvider({ children }: { children: ReactNode }) {
   const [charts, setCharts] = useState<Charts | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -32,14 +32,14 @@ export function LastFmDataProvider({ children }: { children: ReactNode }) {
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
     setCharts(null);
     setFailed(false);
-    fetch(`${basePath}/api/lastfm.json?v=3&retry=${attempt}`, { signal: controller.signal })
+    fetch(`${basePath}/api/listenbrainz.json?v=1&retry=${attempt}`, { signal: controller.signal })
       .then((response) => {
-        if (!response.ok) throw new Error('Last.fm request failed');
+        if (!response.ok) throw new Error('ListenBrainz request failed');
         return response.json();
       })
       .then((data) => {
         if (typeof data?.error === 'string') throw new Error(data.error);
-        if (!Array.isArray(data?.artists)) throw new Error('Unexpected Last.fm response');
+        if (!Array.isArray(data?.artists)) throw new Error('Unexpected ListenBrainz response');
         setCharts({
           artists: data.artists,
           songs: Array.isArray(data.songs) ? data.songs : [],
@@ -54,11 +54,11 @@ export function LastFmDataProvider({ children }: { children: ReactNode }) {
   }, [attempt]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
-  return <LastFmContext.Provider value={{ charts, failed, retry }}>{children}</LastFmContext.Provider>;
+  return <ListenBrainzContext.Provider value={{ charts, failed, retry }}>{children}</ListenBrainzContext.Provider>;
 }
 
-export function useLastFmData() {
-  const data = useContext(LastFmContext);
-  if (!data) throw new Error('useLastFmData must be used inside LastFmDataProvider');
+export function useListenBrainzData() {
+  const data = useContext(ListenBrainzContext);
+  if (!data) throw new Error('useListenBrainzData must be used inside ListenBrainzDataProvider');
   return data;
 }

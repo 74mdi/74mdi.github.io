@@ -1,4 +1,4 @@
-/** Editable public content for the site. Last.fm credentials live in the server environment. */
+/** Editable public content for the site. */
 export const content = {
   /** Set true to temporarily replace every page with the maintenance screen below. */
   maintenanceMode: false,
@@ -12,6 +12,9 @@ export const content = {
   bluesky: '7amdi.bsky.social',
   lastfm: {
     user: 'khrya',
-    period: 'overall',
+  },
+  listenbrainz: {
+    user: '7amdi',
+    range: 'all_time',
   },
 } as const;
