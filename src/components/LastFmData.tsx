@@ -38,6 +38,7 @@ export function LastFmDataProvider({ children }: { children: ReactNode }) {
         return response.json();
       })
       .then((data) => {
+        if (typeof data?.error === 'string') throw new Error(data.error);
         if (!Array.isArray(data?.artists)) throw new Error('Unexpected Last.fm response');
         setCharts({
           artists: data.artists,

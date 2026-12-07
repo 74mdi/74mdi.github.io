@@ -15,8 +15,20 @@ type RecentTrack = {
 export async function GET() {
   const apiKey = process.env.LASTFM_API_KEY;
   if (!apiKey) {
-    return Response.json({ artists: [], songs: [], nowPlaying: null });
+    console.error('[Last.fm] LASTFM_API_KEY is not configured');
+    return Response.json({ error: 'Last.fm data is unavailable' });
   }
+
+  const fetchData = async (method: string, params: URLSearchParams) => {
+    const response = await fetch(`https://ws.audioscrobbler.com/2.0/?${params}`, {
+      signal: AbortSignal.timeout(8000),
+      headers: { 'User-Agent': '7amdi-site/1.0 (+https://7amdi.is-a.dev/)' },
+    });
+    if (!response.ok) throw new Error(`${method} returned HTTP ${response.status}`);
+    const data = await response.json();
+    if (data?.error) throw new Error(`${method} returned API error ${data.error}: ${data.message ?? 'Unknown error'}`);
+    return data;
+  };
 
   const fetchChart = async (method: 'user.gettopartists' | 'user.gettoptracks' | 'user.gettopalbums') => {
     const params = new URLSearchParams({
@@ -27,11 +39,7 @@ export async function GET() {
       limit: '8',
       period: content.lastfm.period,
     });
-    const response = await fetch(`https://ws.audioscrobbler.com/2.0/?${params}`, {
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return null;
-    return response.json();
+    return fetchData(method, params);
   };
 
   const fetchRecentTrack = async () => {
@@ -42,12 +50,7 @@ export async function GET() {
       format: 'json',
       limit: '1',
     });
-    const response = await fetch(`https://ws.audioscrobbler.com/2.0/?${params}`, {
-      signal: AbortSignal.timeout(8000),
-      cache: 'no-store',
-    });
-    if (!response.ok) return null;
-    const data = await response.json();
+    const data = await fetchData('user.getrecenttracks', params);
     const rawTrack = data?.recenttracks?.track;
     const track = (Array.isArray(rawTrack) ? rawTrack[0] : rawTrack ?? null) as RecentTrack | null;
     if (!track?.name) return null;
@@ -68,7 +71,10 @@ export async function GET() {
       fetchChart('user.gettopartists'),
       fetchChart('user.gettoptracks'),
       fetchChart('user.gettopalbums'),
-      fetchRecentTrack().catch(() => null),
+      fetchRecentTrack().catch((error) => {
+        console.error('[Last.fm]', error instanceof Error ? error.message : 'user.getrecenttracks failed');
+        return null;
+      }),
     ]);
     const artists = Array.isArray(artistData?.topartists?.artist) ? artistData.topartists.artist : [];
     const songs = Array.isArray(trackData?.toptracks?.track)
@@ -92,7 +98,8 @@ export async function GET() {
       { artists, songs, albums, nowPlaying },
       { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=600' } },
     );
-  } catch {
-    return Response.json({ artists: [], songs: [], albums: [], nowPlaying: null });
+  } catch (error) {
+    console.error('[Last.fm]', error instanceof Error ? error.message : 'Chart request failed');
+    return Response.json({ error: 'Last.fm data is unavailable' });
   }
 }
