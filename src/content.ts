@@ -5,7 +5,6 @@ export const content = {
   maintenanceText: 'nn',
   name: '7amdi',
   lines: [
-    'I’m a developer building things for the web.',
     'Posting ikhan as @7amdi on Bluesky.',
     'Listening to everything as khrya on Last.fm.',
   ],
