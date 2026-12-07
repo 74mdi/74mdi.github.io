@@ -1,7 +1,7 @@
 /** Editable public content for the site. */
 export const content = {
   /** Set true to temporarily replace every page with the maintenance screen below. */
-  maintenanceMode: false,
+  maintenanceMode: true,
   maintenanceText: 'nn',
   name: '7amdi',
   lines: [
