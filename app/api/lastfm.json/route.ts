@@ -18,7 +18,7 @@ export async function GET() {
     return Response.json({ artists: [], songs: [], nowPlaying: null });
   }
 
-  const fetchChart = async (method: 'user.gettopartists' | 'user.gettoptracks') => {
+  const fetchChart = async (method: 'user.gettopartists' | 'user.gettoptracks' | 'user.gettopalbums') => {
     const params = new URLSearchParams({
       method,
       user: content.lastfm.user,
@@ -64,9 +64,10 @@ export async function GET() {
   };
 
   try {
-    const [artistData, trackData, nowPlaying] = await Promise.all([
+    const [artistData, trackData, albumData, nowPlaying] = await Promise.all([
       fetchChart('user.gettopartists'),
       fetchChart('user.gettoptracks'),
+      fetchChart('user.gettopalbums'),
       fetchRecentTrack().catch(() => null),
     ]);
     const artists = Array.isArray(artistData?.topartists?.artist) ? artistData.topartists.artist : [];
@@ -78,12 +79,20 @@ export async function GET() {
           url: track.url,
         }))
       : [];
+    const albums = Array.isArray(albumData?.topalbums?.album)
+      ? albumData.topalbums.album.map((album: { name: string; artist?: { name?: string }; playcount: string; url: string }) => ({
+          name: album.name,
+          detail: album.artist?.name ?? '',
+          playcount: album.playcount,
+          url: album.url,
+        }))
+      : [];
 
     return Response.json(
-      { artists, songs, nowPlaying },
+      { artists, songs, albums, nowPlaying },
       { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=600' } },
     );
   } catch {
-    return Response.json({ artists: [], songs: [], nowPlaying: null });
+    return Response.json({ artists: [], songs: [], albums: [], nowPlaying: null });
   }
 }

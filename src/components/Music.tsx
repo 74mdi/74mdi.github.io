@@ -20,11 +20,14 @@ function ChartRow({ item, index }: { item: ChartItem; index: number }) {
 export default function Music() {
   const { lastfm } = content;
   const { charts, failed, retry } = useLastFmData();
-  const [chart, setChart] = useState<'artists' | 'songs'>('artists');
+  const [chart, setChart] = useState<'artists' | 'songs' | 'albums'>('artists');
   const items = charts?.[chart];
+  const titles = { artists: 'Top artists', songs: 'Top tracks', albums: 'Top albums' };
+  const chartOrder = ['artists', 'songs', 'albums'] as const;
+  const nextChart = chartOrder[(chartOrder.indexOf(chart) + 1) % chartOrder.length];
 
   return <section aria-labelledby="music-heading">
-    <SectionHead id="music-heading" title={chart === 'artists' ? 'Top artists' : 'Top songs'} onTitleClick={() => setChart((current) => current === 'artists' ? 'songs' : 'artists')} titleActionLabel={`Switch to ${chart === 'artists' ? 'top songs' : 'top artists'}`} href={`https://www.last.fm/user/${lastfm.user}`} hint={`last.fm/user/${lastfm.user}`} />
+    <SectionHead id="music-heading" title={titles[chart]} onTitleClick={() => setChart(nextChart)} titleActionLabel={`Switch to ${titles[nextChart].toLowerCase()}`} href={`https://www.last.fm/user/${lastfm.user}`} hint={`last.fm/user/${lastfm.user}`} />
     {failed && <div className="network-message"><p>Couldn’t reach Last.fm right now — try the profile link above.</p><button type="button" onClick={retry}>Try again</button></div>}
     {!failed && <div className={`artist-list-space ${items?.length === 0 ? 'is-settled' : ''}`} aria-busy={!charts}>
       {!charts && <div className="artist-skeleton" role="status" aria-label={`Loading top ${chart}`}>
